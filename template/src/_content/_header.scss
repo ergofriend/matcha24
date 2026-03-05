@@ -21,7 +21,7 @@
     place-content: center;
 
     a {
-      padding: 5px 10px;
+      padding: theme.$space-2 theme.$space-3;
       border-radius: theme.$radius;
       color: theme.$text-color;
       background-color: theme.$background-color;

@@ -9,7 +9,7 @@
 
   display: flex;
   flex-direction: column;
-  gap: 3rem;
+  gap: theme.$space-12;
   a {
     color: theme.$text-color;
   }
@@ -17,7 +17,7 @@
   .hatena-module {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: theme.$space-2;
   }
 
   // プロフィールの要素
@@ -26,16 +26,16 @@
   }
 
   .hatena-module-title {
-    font-size: larger;
+    font-size: theme.$font-size-lg;
   }
 
   .hatena-module-body {
     display: flex;
-    gap: 0.5rem;
+    gap: theme.$space-2;
     flex-direction: column;
-    font-size: medium;
+    font-size: theme.$font-size-base;
     .urllist-title-link {
-      font-size: larger;
+      font-size: theme.$font-size-lg;
     }
     a {
       color: theme.$primary-color;
@@ -48,8 +48,8 @@
     list-style: none;
 
     li {
-      padding-top: 1rem;
-      padding-bottom: 1rem;
+      padding-top: theme.$space-4;
+      padding-bottom: theme.$space-4;
     }
     li + li {
       border-top: 1px solid theme.$secondary-color;
@@ -59,17 +59,17 @@
   form.search-form {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 1rem;
+    gap: theme.$space-4;
 
     input.search-module-input,
     input.search-module-button {
       color: theme.$text-color;
       border: none;
       border-radius: theme.$radius;
-      height: 2rem;
+      height: theme.$space-8;
     }
     input.search-module-input {
-      padding-left: 10px;
+      padding-left: theme.$space-3;
       &::placeholder {
         color: theme.$text-color;
       }
@@ -82,7 +82,7 @@
       font-weight: bold;
       color: white;
       background-color: theme.$primary-color;
-      padding: 0 0.75rem;
+      padding: 0 theme.$space-3;
     }
 
     @include mixin.max-medium {

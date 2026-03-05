@@ -8,7 +8,7 @@ pre.code {
 
 pre {
   white-space: pre-wrap;
-  padding: 1rem;
+  padding: theme.$space-4;
 
   .synComment {
     color: theme.$code-comment-color;

@@ -1,12 +1,11 @@
-@use './_info';
+@use "./_info";
 
-@use '../node_modules/sanitize.css/sanitize.css';
-@use '../node_modules/sanitize.css/typography.css';
+@use "../node_modules/sanitize.css/sanitize.css";
+@use "../node_modules/sanitize.css/typography.css";
 
-@use './_mixin' as mixin;
-@use './_theme' as theme;
-@use './_content';
-
+@use "./_mixin" as mixin;
+@use "./_theme" as theme;
+@use "./_content";
 
 html {
   color: theme.$text-color;
@@ -18,13 +17,36 @@ html {
 }
 
 div#container {
-  padding: 2rem 0;
+  padding: theme.$space-8 0;
 }
 
 div#container-inner {
   display: grid;
   grid-template-rows: auto 1fr;
-  gap: 2rem;
+  gap: theme.$space-8;
+}
+
+.blog-controlls-subscribe-btn,
+.entry-footer-subscribe a {
+  display: inline-block;
+  padding: theme.$space-2 theme.$space-4;
+  border: 1px solid theme.$primary-color;
+  border-radius: theme.$radius;
+  color: theme.$primary-color !important;
+  background-color: color-mix(in srgb, theme.$primary-color 12%, transparent);
+  font-size: theme.$font-size-sm;
+  line-height: 1.25;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+  &:hover {
+    transform: scale(0.97);
+    border-color: transparent;
+    color: theme.$primary-color !important;
+    background-color: color-mix(in srgb, theme.$primary-color 12%, transparent) !important;
+  }
+}
+
+.blog-controlls-subscribe-btn {
+  margin-top: theme.$space-2;
 }
 
 header#blog-title {
@@ -33,7 +55,7 @@ header#blog-title {
     color: theme.$primary-color;
   }
   #blog-description {
-    font-size: 1.2em;
+    font-size: theme.$font-size-lg;
     font-weight: normal;
     margin: 0;
     color: theme.$secondary-color;
@@ -53,14 +75,14 @@ header#blog-title {
 }
 
 .entry .entry-inner .social-buttons {
-  margin: 0.67em 0;
+  margin: theme.$space-3 0;
 }
 
 // ブログ一覧（全文形式）
 div#main-inner {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: theme.$space-4;
 }
 
 // ブログ一覧（一覧形式）
@@ -68,12 +90,13 @@ div.archive-entries {
   max-width: 800px;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: theme.$space-4;
 
   section.archive-entry {
     background-color: theme.$content-color;
-    padding: 1rem;
+    padding: theme.$space-4;
     border-radius: theme.$radius;
+    box-shadow: theme.$shadow-sm;
 
     .entry-thumb,
     .entry-description {
@@ -81,23 +104,22 @@ div.archive-entries {
     }
 
     .entry-description {
-      margin-bottom: 1rem;
+      margin-bottom: theme.$space-4;
     }
     .archive-entry-tags-wrapper {
-      margin: 0.5em 0;
+      margin: theme.$space-2 0;
     }
   }
 
   .categories {
-    padding: 0.5rem 0;
+    padding: theme.$space-2 0;
   }
 }
-
 
 .urllist-categories,
 .categories {
   padding: 5px 0 0 0;
-  word-spacing: 5px;
+  word-spacing: theme.$space-2;
   line-height: 1rem;
   word-break: keep-all;
 }
@@ -106,25 +128,34 @@ a.urllist-category-link,
 a.archive-category-link,
 a.entry-category-link {
   display: inline-block;
-  margin: 0 0 0.25rem;
-  padding: 0.25rem 0.5rem;
+  margin: 0 0 theme.$space-1;
+  padding: theme.$space-1 theme.$space-3;
   border-radius: theme.$radius;
+  font-size: theme.$font-size-sm;
   color: theme.$background-color !important;
   background-color: theme.$secondary-color;
+  transition: opacity 0.15s ease;
+  &:hover {
+    opacity: 0.8;
+  }
 }
 
 a.urllist-category-link {
   color: theme.$secondary-color !important;
   background-color: theme.$content-color;
+  border: 1px solid theme.$secondary-color;
 }
 
 .entry-tag .entry-tag-link,
 .archive-entry-tag .archive-entry-tag-link {
-  border: none;
+  border: 1px solid theme.$secondary-color;
+  border-radius: theme.$radius;
+  font-size: theme.$font-size-sm;
   color: theme.$secondary-color;
-  background-color: theme.$content-color;
+  background-color: transparent;
+  transition: all 0.15s ease;
   &:hover {
-    color: theme.$background-color;
+    color: theme.$content-color;
     background-color: theme.$secondary-color;
   }
 }
@@ -134,7 +165,7 @@ a.urllist-category-link {
 }
 
 #footer {
-  padding: 2rem;
+  padding: theme.$space-8;
 
   .footer-address {
     text-align: center;
@@ -143,7 +174,7 @@ a.urllist-category-link {
       align-items: center;
     }
     span {
-      padding-left: 1rem;
+      padding-left: theme.$space-4;
     }
   }
 

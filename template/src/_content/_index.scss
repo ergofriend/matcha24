@@ -12,7 +12,7 @@ $entry-width: 800px;
   width: 1200px;
   @include mixin.max-large {
     width: auto;
-    padding: 0 1rem;
+    padding: 0 theme.$space-4;
   }
   @include mixin.max-small {
     padding: 0 0;
@@ -23,7 +23,7 @@ $entry-width: 800px;
   // grid-template-columns: auto 1fr;
   grid-template-areas: 'contents sidebar';
   justify-items: center;
-  gap: 1rem;
+  gap: theme.$space-4;
   @include mixin.max-medium {
     // grid-template-columns: 1fr;
     grid-template-areas:
@@ -47,6 +47,6 @@ $entry-width: 800px;
     margin: auto;
   }
   @include mixin.max-small {
-    padding: 1rem;
+    padding: theme.$space-4;
   }
 }
