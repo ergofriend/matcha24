@@ -12,3 +12,7 @@ node_modules/
 
 # Ignore build
 build/
+
+# Claude Code
+.claude/plans
+.claude/settings.local.json
