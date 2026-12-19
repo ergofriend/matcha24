@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MATCHA24 プレビュー</title>
+    <link rel="icon" href="data:,">
+    <style>
+      body {
+        margin: 0;
+        height: 100dvh;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        background: #16191e;
+        color: #eef0f5;
+        font: 14px system-ui, sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        padding: 10px 16px;
+        background: #282c34;
+      }
+      strong { margin-right: auto; letter-spacing: .08em; }
+      select, input, button {
+        color-scheme: dark;
+        font: inherit;
+        padding: 4px;
+        border: 1px solid #626974;
+        border-radius: 5px;
+      }
+      input { width: 6em; }
+      button { cursor: pointer; }
+      main { display: flex; gap: 1px; min-width: 0; }
+      section { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+      section[hidden], [hidden] { display: none; }
+      section > div { overflow: auto; flex: 1; min-height: 0; }
+      output { text-align: center; font-size: 12px; color: #bac7df; padding: 5px; }
+      iframe { transform-origin: top left; }
+      main.compare section > div { overflow: hidden; }
+      main.devices section:last-child { flex: 0 0 min(390px, 40%); }
+      header { gap: 8px; }
+      strong { color: #bce7ce; }
+      select, button { min-height: 34px; }
+      select:focus-visible, button:focus-visible { outline: 2px solid #bce7ce; }
+      iframe { display: block; margin: auto; width: 100%; height: 100%; border: 0; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>MATCHA24</strong>
+      <select id="page" aria-label="ページと見本">
+        <optgroup label="ブログ">
+          <option value="top">トップ（一覧）</option>
+          <option value="feed">トップ（全文）</option>
+          <option value="more">トップ（続きを読む）</option>
+          <option value="entry">記事</option>
+          <option value="archive">記事一覧</option>
+          <option value="search">検索結果</option>
+          <option value="none">検索結果 0件</option>
+          <option value="about">About</option>
+          <option value="fixed">固定ページ</option>
+        </optgroup>
+        <optgroup label="絞り込み">
+          <option value="year">年別アーカイブ</option>
+          <option value="month">月別アーカイブ</option>
+          <option value="day">日別アーカイブ</option>
+          <option value="category">カテゴリー・パンくず</option>
+          <option value="author">執筆者別一覧</option>
+        </optgroup>
+        <optgroup label="見本帳" id="examples"></optgroup>
+      </select>
+      <label id="isolate" hidden><input type="checkbox" style="width:auto"> 単体表示</label>
+      <select id="layout" aria-label="ブログの構成">
+        <option value="simple">シンプル構成</option>
+        <option value="full">モジュール多め</option>
+      </select>
+
+      <select id="position" aria-label="表示位置"></select>
+      <button id="pager" type="button">ページ送りを見る</button>
+      <select id="compare" aria-label="比較">
+        <option value="single">通常表示</option>
+        <option value="colors">ライト / ダーク比較</option>
+        <option value="devices">PC / スマホ比較</option>
+      </select>
+      <select id="scheme" aria-label="配色">
+        <option value="">端末に合わせる</option>
+        <option value="light">ライト</option>
+        <option value="dark">ダーク</option>
+      </select>
+      <label>幅 <input id="width" type="number" min="1" placeholder="自動" list="sizes"> px</label>
+      <datalist id="sizes">
+        <option value="390"></option>
+        <option value="768"></option>
+        <option value="1280"></option>
+      </datalist>
+    </header>
+    <main>
+      <section><output hidden></output><div><iframe title="ブログのプレビュー"></iframe></div></section>
+      <section hidden><output></output><div><iframe title="比較用のプレビュー"></iframe></div></section>
+    </main>
+    <script type="module" src="/preview/controls.ts"></script>
+  </body>
+</html>

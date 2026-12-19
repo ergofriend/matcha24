@@ -1,0 +1,167 @@
+import { examples } from "./examples.ts";
+
+const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const page = byId<HTMLSelectElement>("page");
+const layout = byId<HTMLSelectElement>("layout");
+const position = byId<HTMLSelectElement>("position");
+const compare = byId<HTMLSelectElement>("compare");
+const scheme = byId<HTMLSelectElement>("scheme");
+const width = byId<HTMLInputElement>("width");
+const pager = byId<HTMLButtonElement>("pager");
+const isolate = byId("isolate").querySelector("input")!;
+const frames = [...document.querySelectorAll("iframe")];
+const [first, second] = frames;
+const main = document.querySelector("main")!;
+
+for (const [key, name] of Object.entries(examples)) {
+  byId("examples").append(new Option(name, key));
+}
+
+const initial = new URLSearchParams(location.search);
+function selectValue(control: HTMLSelectElement, value: string | null) {
+  if (value && [...control.options].some(option => option.value === value)) control.value = value;
+}
+selectValue(page, initial.get("page"));
+selectValue(compare, initial.get("compare"));
+selectValue(layout, initial.get("layout"));
+isolate.checked = initial.get("solo") === "1";
+
+let current = new URL("/preview/blog.html", location.href);
+
+// 同一オリジンの iframe で、テーマの配色だけをプレビュー用に上書きする。
+const originalMedia = new WeakMap<CSSRule, string>();
+function applyScheme(frame: HTMLIFrameElement) {
+  const mode = compare.value === "colors" ? (frame === first ? "light" : "dark") : scheme.value;
+  const sheet = frame.contentDocument!.querySelector<HTMLLinkElement>('link[rel="stylesheet"]')?.sheet;
+  if (!sheet) return;
+  for (const rule of sheet.cssRules) {
+    if (rule.type !== CSSRule.MEDIA_RULE) continue;
+    const { media: condition } = rule as CSSMediaRule;
+    const media = originalMedia.get(rule) ?? condition.mediaText;
+    if (!media.includes("prefers-color-scheme")) continue;
+    originalMedia.set(rule, media);
+    condition.mediaText = mode
+      ? media.replace(/\(prefers-color-scheme:\s*(dark|light)\)/g,
+          (_, value) => value === mode ? "(min-width: 0px)" : "(max-width: 0px)")
+      : media;
+  }
+}
+
+function resize() {
+  const dual = compare.value !== "single";
+  const devices = compare.value === "devices";
+  const colors = compare.value === "colors";
+  main.classList.toggle("compare", dual);
+  main.classList.toggle("devices", devices);
+  second.closest("section")!.hidden = !dual;
+  first.closest("section")!.querySelector("output")!.hidden = !dual;
+  width.disabled = devices;
+  scheme.disabled = colors;
+  for (const [i, frame] of frames.entries()) {
+    if (i && !dual) continue;
+    const box = frame.parentElement!;
+    const custom = width.valueAsNumber > 0 ? width.valueAsNumber : null;
+    const pixels = devices ? [1280, 390][i] : custom || first.parentElement!.clientWidth;
+    const scale = dual ? Math.min(1, box.clientWidth / pixels) : 1;
+    frame.style.width = pixels + "px";
+    frame.style.height = box.clientHeight / scale + "px";
+    frame.style.transform = `scale(${scale})`;
+    const label = devices ? ["PC", "スマホ"][i] : ["ライト", "ダーク"][i];
+    box.previousElementSibling!.textContent = `${label} · ${pixels}px · ${Math.round(scale * 100)}%`;
+  }
+}
+
+function navigate(url: URL) {
+  current = url;
+  for (const frame of frames) {
+    if (frame === second && compare.value === "single") continue;
+    if (frame.contentWindow!.location.href !== url.href) frame.src = url.href;
+  }
+}
+
+function openPage() {
+  const url = new URL("/preview/blog.html", location.href);
+  const params = url.searchParams;
+  params.set("page", page.value);
+  params.set("layout", layout.value);
+  if (Object.hasOwn(examples, page.value) && isolate.checked) params.set("solo", "1");
+  const previous = current.searchParams;
+  const home = previous.get("home") ?? previous.get("page");
+  if (!["top", "feed", "more"].includes(page.value) && (home === "feed" || home === "more")) {
+    params.set("home", home);
+  }
+  navigate(url);
+}
+
+function updateToolbar(doc: Document) {
+  const params = current.searchParams;
+  page.value = params.get("page") || "top";
+  layout.value = params.get("layout") || "simple";
+  byId("isolate").hidden = !Object.hasOwn(examples, page.value);
+  layout.disabled = page.value === "sidebar" || doc.body.classList.contains("isolated");
+  position.replaceChildren();
+  const total = Number(doc.body.dataset.total || 1);
+  position.hidden = total <= 1;
+  for (let i = 1; i <= total; i++) {
+    const unit = page.value === "entry" ? "記事" : "ページ";
+    position.add(new Option(`${i} / ${total} ${unit}`, String(i)));
+  }
+  position.value = doc.body.dataset.current || "1";
+  pager.disabled = !doc.querySelector(".pager");
+  pager.hidden = Object.hasOwn(examples, page.value) || page.value === "about";
+}
+
+function syncScroll(source: HTMLIFrameElement) {
+  if (compare.value !== "colors") return;
+  const target = source === first ? second : first;
+  const from = source.contentWindow!;
+  const to = target.contentWindow!;
+  // 目次や脚注に移動すると、片方だけ URL のハッシュが変わる。
+  if (from.location.pathname === to.location.pathname && from.location.search === to.location.search) {
+    to.scrollTo(to.scrollX, from.scrollY);
+  }
+}
+
+for (const frame of frames) {
+  frame.addEventListener("load", () => {
+    const doc = frame.contentDocument!;
+    if (doc.URL === "about:blank" || frame.closest("section")!.hidden) return;
+    if (current.href !== doc.URL) navigate(new URL(doc.URL));
+    updateToolbar(doc);
+    applyScheme(frame);
+    // Vite は保存時にスタイルシートを差し替える。
+    doc.addEventListener("load", event => {
+      if ((event.target as Element).matches?.('link[rel="stylesheet"]')) requestAnimationFrame(() => applyScheme(frame));
+    }, true);
+    doc.addEventListener("scroll", () => syncScroll(frame));
+    if (frame === second) syncScroll(first);
+  });
+}
+
+page.onchange = isolate.onchange = openPage;
+layout.onchange = () => {
+  const url = new URL(current);
+  url.searchParams.set("layout", layout.value);
+  navigate(url);
+};
+position.onchange = () => {
+  const url = new URL(current);
+  url.hash = "";
+  if (page.value === "entry") url.searchParams.set("id", String(Number(position.value) - 1));
+  else url.searchParams.set("p", position.value);
+  navigate(url);
+};
+pager.onclick = () => {
+  for (const frame of frames) frame.contentDocument!.querySelector(".pager")?.scrollIntoView({ block: "center" });
+};
+compare.onchange = () => {
+  resize();
+  navigate(current);
+  frames.forEach(applyScheme);
+  syncScroll(first);
+};
+scheme.onchange = () => frames.forEach(applyScheme);
+width.oninput = resize;
+new ResizeObserver(resize).observe(main);
+resize();
+openPage();

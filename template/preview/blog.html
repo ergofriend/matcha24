@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>茶のある日々</title>
+    <style>
+      /* はてな共通 CSS のうち、サンプルの配置に必要な部分だけを近似する。 */
+      .blog-controlls { display: flex; justify-content: end; padding: 0 16px; }
+      .entry-thumb { float: left; width: 100px; height: 100px; margin: 0 16px 8px 0; background: center / cover url("./sample.svg"); }
+      .archive-entry { display: flow-root; }
+      .entry-content img { max-width: 100%; height: auto; }
+      .entry-content pre { overflow-x: auto; }
+      .entry-content table { max-width: none; }
+      .heading-anchor-link { position: relative; opacity: 0; }
+      .heading-anchor-link svg {
+        position: absolute; top: 50%; transform: translateY(-50%); margin-left: .2em;
+        width: clamp(18px, 1em, 28px); height: auto; fill: currentColor;
+      }
+      :is(h1,h2,h3,h4,h5,h6):is(:hover, :focus-within) > .heading-anchor-link { opacity: .6; }
+      .entry-footer-subscribe { margin-left: 8px; }
+      .isolated #content-inner { display: block; width: auto; padding-block: 24px; }
+      .isolated #wrapper, .isolated #box2 { margin: auto; max-width: 100%; }
+      .isolated #box2 { max-width: 300px; }
+      .isolated article.entry { max-width: 100%; }
+      .embed-card { display: block; width: 100%; max-width: 500px; margin: 10px 0; border: 0; }
+      .hatena-citation { display: block; font-style: normal; font-size: 90%; opacity: .75; }
+      .hatena-asin-detail {
+        display: flex; margin: 1em 0; padding: 16px; overflow: hidden; line-height: 1.25;
+        border-radius: 4px; box-shadow: inset 0 0 0 1px #d2d8dd;
+      }
+      .hatena-asin-detail-image-link { flex: 0 0 36vw; height: 180px; }
+      .hatena-asin-detail > a .hatena-asin-detail-image { width: 100%; height: 100%; object-fit: contain; max-width: 36vw; }
+      .hatena-asin-detail-info { display: flex; flex: 1; flex-direction: column; margin: auto 0 auto 24px; }
+      .hatena-asin-detail-title { margin: auto 0 .3em; font-size: 15px; }
+      .hatena-asin-detail-title a {
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-weight: bold;
+      }
+      .hatena-asin-detail-meta { margin: 0; padding: 0; list-style: none; font-size: 13px; opacity: .75; }
+      .asin-detail-buy {
+        margin-top: 16px; padding: 10px 12px; border: 1px solid transparent;
+        font-size: 14px; font-weight: bold; letter-spacing: .025em; text-align: center;
+      }
+      @media (min-width: 768px) {
+        .hatena-asin-detail-image-link { flex-basis: 200px; height: 200px; }
+        .hatena-asin-detail > a .hatena-asin-detail-image { max-width: 200px; }
+        .hatena-asin-detail-title { font-size: 17px; }
+      }
+      .entry-content iframe { display: block; border: 0; max-width: 100%; margin: 10px 0; }
+      .entry-content audio { max-width: 100%; }
+      .itunes-embed, .embed-group-link { display: flex; align-items: center; gap: 1em; margin: 1em 0; }
+      .itunes-embed-info { min-width: 0; }
+      .itunes-embed-info ul { padding: 0; list-style: none; }
+      .sample-panel { padding: 1em; border: 1px dashed currentColor; text-align: center; }
+      .sample-ad { display: grid; place-items: center; width: 300px; max-width: 100%; height: 250px; margin: 1em auto; }
+      .archive-module-calendar table { width: 100%; table-layout: fixed; }
+      .archive-module-calendar :is(th, td) { padding: .3em 0; }
+      .urllist-with-thumbnails li { display: flow-root; }
+      .urllist-image { float: left; object-fit: cover; margin: 0 .7em .7em 0; }
+      .hatena-module-search-top-box input { max-width: 70%; }
+      .entry-tag .entry-tag-link, .archive-entry-tag .archive-entry-tag-link {
+        display: inline-flex; align-items: center; padding: 4px 8px; line-height: 1.5;
+        background-color: #fff; border-radius: 6px;
+      }
+      .entry-tag .entry-tag-link { border: 1px solid #d2d8dd; }
+      .entry-tag .entry-tag-link:hover, .archive-entry-tag .archive-entry-tag-link:hover { background-color: #eee; }
+      .profile-activities { margin: .3em 0; font-size: 90%; font-style: italic; opacity: .7; }
+      .hatena-follow-button-box.btn-subscribe { display: flex; align-items: start; gap: 5px; }
+      .btn-subscribe .hatena-follow-button, .subscription-count {
+        font-size: 12px; line-height: 16px; background: white; color: #454545;
+        border: 1px solid #bbb; padding: 0 5px; border-radius: 3px;
+      }
+      .hatena-follow-button-box .btn-twitter {
+        display: inline-flex; padding: 1px 14px; background: #000; border-radius: 20px;
+        font: 12px/1.5 sans-serif; color: white; white-space: nowrap;
+      }
+    </style>
+    <link rel="stylesheet" href="/src/style.scss">
+    <script type="module" src="./blog.ts"></script>
+  </head>
+  <body>
+    <div id="globalheader-container">
+      <div style="background: white; color: #333; padding: 12px 16px">はてなブログ</div>
+    </div>
+    <nav class="blog-controlls">
+      <a class="blog-controlls-subscribe-btn" aria-disabled="true">読者になる</a>
+    </nav>
+    <div id="container">
+      <div id="container-inner">
+        <header id="blog-title">
+          <div id="blog-title-inner"><div id="blog-title-content">
+            <h1 id="title"><a href="?page=top">茶のある日々</a></h1>
+            <h2 id="blog-description">お茶と散歩、ときどきウェブ制作。</h2>
+          </div></div>
+        </header>
+        <div id="content">
+          <div id="content-inner">
+            <div id="wrapper">
+              <div id="main"><div id="main-inner"></div></div>
+            </div>
+            <aside id="box2">
+              <div id="box2-inner"></div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer id="footer">
+      <div id="footer-inner">
+        <address class="footer-address"><a href="?page=top"><img src="./sample.svg" width="24" height="24" alt=""><span class="footer-address-name">茶のある日々</span></a></address>
+        <p class="services"><a href="?page=top">Powered by Hatena Blog</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
