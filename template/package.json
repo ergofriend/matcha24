@@ -9,12 +9,14 @@
   "license": "MIT",
   "scripts": {
     "start": "vite",
+    "screenshots": "node scripts/screenshots.mjs",
     "build": "vite build",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
     "autoprefixer": "10.7.1",
+    "playwright-core": "1.66.1",
     "sanitize.css": "13.0.0",
     "sass": "1.109.0",
     "typescript": "7.1.2",

@@ -31,6 +31,18 @@ Vite が表示する URL（通常は http://localhost:5173/ ）を開きます�
 - [PC / スマホ比較](http://localhost:5173/?page=article&compare=devices) は 1280px と 390px で描画し、表示領域に収まる倍率に縮小します。スクロールは左右で独立しています。
 - 長い文字列や幅広の表、空の記事、検索結果がない場合も確認できます。厳密な寸法の確認には「通常表示」を使います。
 
+## README の画像を更新する
+
+Google Chrome と日本語フォントが使える環境で、`template/` から実行します。
+
+```sh
+pnpm screenshots
+```
+
+一時的な Vite サーバーを起動し、ローカルのダミー記事を 1360 × 1100 px で撮影して終了します。`pnpm start` は不要です。操作パネルとはてなの共通ヘッダーは写りません。
+
+リポジトリ直下の [screenshot/](../screenshot/) にある `dark.png` と `light.png` を確認し、テーマの変更と一緒にコミットしてください。OS やフォントの違いでも画像に差分が出ることがあります。
+
 ## 検証と依存関係の更新
 
 - `pnpm typecheck` でプレビューと Vite 設定を型チェックし、`pnpm audit` で既知の脆弱性を調べます。
