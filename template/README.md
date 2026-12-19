@@ -1,22 +1,35 @@
-# MATCHA24 の開発手順
+# テーマの開発手順
 
 ## セットアップとビルド
 
-Node.js と npm を用意し、リポジトリのルートから次を実行します。
+Node.js 22.12 以上と pnpm 11.21.0 を用意し、リポジトリのルートから次を実行します。
 
 ```sh
 cd template
-npm install
-npm run build
+pnpm install --frozen-lockfile
+pnpm build
 ```
 
-Vite が [src/style.scss](src/style.scss) を Sass と Autoprefixer で処理し、圧縮した CSS を `template/build/style.css` に出力します。再ビルドは `template/` で `npm run build` を実行します。
+## 検証と依存関係の更新
 
-現行の [package-lock.json](package-lock.json) には一部の OS 向けの esbuild パッケージが含まれず、`npm ci` が失敗する場合があります。`npm install` でロックファイルが更新された場合は、テーマの修正に意図しない差分が混ざっていないか確認してください。
+- `pnpm typecheck` でVite 設定を型チェックし、`pnpm audit` で既知の脆弱性を調べます。
+- `pnpm outdated` で更新候補を確認し、Vite の peerDependencies に合うバージョンを選びます。Sass は 1 系を使用します。
+- [pnpm-workspace.yaml](pnpm-workspace.yaml) で新規解決時に公開後24時間の待機期間を設け、インストールスクリプトを無効化しています。依存関係の更新時は `pnpm-lock.yaml` の差分も確認してください。
+
+## 配布用 CSS を作る
+
+`template/` で `pnpm build` を実行します。Vite が [src/style.scss](src/style.scss) を Sass と Autoprefixer で処理し、テーマ情報付きの圧縮 CSS を `build/style.css` に出力します。プレビューの HTML と JavaScript は含みません。
 
 ## 確認用ブログでプレビューする
 
-`template/` で `npm start` を実行します。Vite は CSS を配信し、ページの HTML ははてなブログが提供します。
+実際の HTML で確認するときだけ、確認用ブログのオリジンを指定して起動します。通常起動では別オリジンからの読み取りを許可しません。PowerShell での例です。
+
+```powershell
+$env:BLOG_ORIGIN = "https://example.hatenablog.com"
+pnpm start
+# 停止後
+Remove-Item Env:BLOG_ORIGIN
+```
 
 以下は Vite が `http://localhost:5173` で起動した場合の例です。ポート番号が異なる場合は、起動時に表示された番号に合わせてください。
 
@@ -30,8 +43,8 @@ Vite が [src/style.scss](src/style.scss) を Sass と Autoprefixer で処理し
 3. 「設定」→「詳細設定」→「`<head>` 要素にメタデータを追加」に次の2行を追加します。
 
    ```html
-   <script type="module" src="http://localhost:5173/@vite/client"></script>
-   <link rel="stylesheet" href="http://localhost:5173/src/style.scss" />
+   <script type="module" crossorigin="anonymous" src="http://localhost:5173/@vite/client"></script>
+   <link rel="stylesheet" crossorigin="anonymous" href="http://localhost:5173/src/style.scss" />
    ```
 
 4. 設定を保存し、Vite を起動した端末で確認用ブログを開きます。SCSS を保存すると表示が更新されます。

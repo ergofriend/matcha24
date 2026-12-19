@@ -5,8 +5,8 @@ MATCHA24 は、はてなブログ向けの CSS テーマ。スタイルは `temp
 
 ## 作業の流れ
 
-- npm コマンドは `template/` で実行する。セットアップと `npm start` でのプレビューは [開発手順](template/README.md) を参照。
-- SCSS を変更したら `npm run build` を実行し、`build/style.css` の冒頭に `Theme: MATCHA24` と `Responsive: yes` が残っていることを確認する。テスト・lint 用のスクリプトはない。
+- pnpm コマンドは `template/` で実行する。セットアップと `pnpm start` でのプレビューは [開発手順](template/README.md) を参照。
+- SCSS を変更したら `pnpm build` を実行し、`build/style.css` の冒頭に `Theme: MATCHA24` と `Responsive: yes` が残っていることを確認する。プレビューや Vite 設定を変更したら `pnpm typecheck` を実行する。
 - 見た目を変更したら、対象ページをライト・ダークの両方で確認する。レイアウト変更時は該当するブレークポイントの前後で、横方向のはみ出しやサイドバーの位置も確認する。
 
 ## 編集箇所
