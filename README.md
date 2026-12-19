@@ -5,6 +5,10 @@
 - [サンプルブログ](https://matcha24.hatenablog.com/)
 - [テーマストア](https://blog.hatena.ne.jp/-/store/theme/4207112889975007444)
 
+## 開発
+
+[セットアップとプレビュー](template/README.md) · [SCSS の構成と変更時の確認事項](AGENTS.md)
+
 ## ダークテーマ
 
 ![dark screenshot](/screenshot/dark.png)
