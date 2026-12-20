@@ -83,7 +83,7 @@ pnpm preview:live --check "https://blog.example.invalid/" "https://blog.example.
 
 `pnpm test:live` はダミーの HTML と CSS でこの機能をテストします。実際のブログへのアクセスはありません。
 
-## README の画像を更新する
+## README とテーマストアの画像を更新する
 
 Google Chrome と日本語フォントが使える環境で、`template/` から実行します。
 
@@ -91,9 +91,14 @@ Google Chrome と日本語フォントが使える環境で、`template/` から
 pnpm screenshots
 ```
 
-一時的な Vite サーバーを起動し、ローカルのダミー記事を 1360 × 1100 px で撮影して終了します。`pnpm start` は不要です。操作パネルとはてなの共通ヘッダーは写りません。
+同じダミー記事から次の3枚の画像を生成します。撮影用の Vite サーバーは自動で起動・終了するため、`pnpm start` は不要です。操作パネルとはてなの共通ヘッダーは写りません。
 
-リポジトリ直下の [screenshot/](../screenshot/) にある `dark.png` と `light.png` を確認し、テーマの変更と一緒にコミットしてください。OS やフォントの違いでも画像に差分が出ることがあります。
+| 用途 | 画像 | サイズ |
+| --- | --- | --- |
+| README | [ライト](../screenshot/light.png)・[ダーク](../screenshot/dark.png) | 各 1360 × 1100 px |
+| テーマストア | [左半分がライト、右半分がダーク](../screenshot/store.png) | 620 × 460 px |
+
+生成した画像を確認し、テーマの変更と一緒にコミットしてください。OS やフォントの違いでも画像に差分が出ることがあります。テーマストアの紹介画像は、テーマの編集画面で `screenshot/store.png` に差し替えます。
 
 ## 検証と依存関係の更新
 
