@@ -2,91 +2,141 @@
 @use '../_mixin' as mixin;
 
 #box2-inner {
-  max-width: 300px;
-  @include mixin.max-medium {
-    max-width: 100%;
-  }
-
   display: flex;
   flex-direction: column;
-  gap: theme.$space-12;
-  a {
-    color: theme.$text-color;
-  }
+  gap: theme.$space-8;
+  line-height: 1.75;
 
-  .hatena-module {
-    display: flex;
-    flex-direction: column;
-    gap: theme.$space-2;
-  }
-
-  // プロフィールの要素
-  img.profile-icon {
-    border-radius: theme.$radius;
+  // min-content の計算に使う幅だけを補い、ブログ側の width / max-width は優先する。
+  :where(.hatena-module-profile, .hatena-module-search-box) {
+    contain: inline-size;
+    contain-intrinsic-inline-size: 250px;
   }
 
   .hatena-module-title {
-    font-size: theme.$font-size-lg;
+    display: flex;
+    align-items: center;
+    gap: theme.$space-3;
+    margin-bottom: theme.$space-4;
+    font-size: theme.$font-size-base;
+    font-weight: 700;
+    a { color: inherit; }
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: theme.$border-color;
+    }
   }
 
   .hatena-module-body {
-    display: flex;
-    gap: theme.$space-2;
-    flex-direction: column;
-    font-size: theme.$font-size-base;
-    .urllist-title-link {
-      font-size: theme.$font-size-lg;
-    }
-    a {
-      color: theme.$primary-color;
+    font-size: theme.$font-size-sm;
+    a[href] {
+      @include mixin.interactive { text-decoration: underline; text-underline-offset: .2em; }
     }
   }
 
-  ul {
-    margin: 0;
-    padding-left: 0;
-    list-style: none;
-
-    li {
-      padding-top: theme.$space-4;
-      padding-bottom: theme.$space-4;
-    }
-    li + li {
-      border-top: 1px solid theme.$secondary-color;
-    }
-  }
-
-  form.search-form {
+  .hatena-module-profile .hatena-module-body {
     display: grid;
-    grid-template-columns: 1fr auto;
-    gap: theme.$space-4;
-
-    input.search-module-input,
-    input.search-module-button {
-      color: theme.$text-color;
-      border: none;
-      border-radius: theme.$radius;
-      height: theme.$space-8;
-    }
-    input.search-module-input {
-      padding-left: theme.$space-3;
-      &::placeholder {
-        color: theme.$text-color;
-      }
-      background-color: theme.$content-color;
-      &:focus {
-        outline: solid 2px theme.$primary-color;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0 theme.$space-4;
+    // 読者数付きのボタンは、はてな共通 CSS でカウンターと高さが揃う。
+    .hatena-id-link, :where(:not(.btn-subscribe)) > a.hatena-follow-button { @include mixin.tap-target; }
+    > * { grid-column: 1 / -1; }
+    > .hatena-follow-button-box { margin: theme.$space-2 0 0; }
+    > .profile-icon-link:has(+ .id) {
+      grid-area: 1 / 1;
+      + .id { grid-area: 1 / 2; font-weight: 700; }
+      // ID 直後のボタンだけをアイコン横に置く。更新情報や追加ボタンは別の行に並ぶ。
+      &:has(+ .id + .hatena-follow-button-box) {
+        grid-row: 1 / 3;
+        + .id + .hatena-follow-button-box { grid-area: 2 / 2; margin: 0; }
       }
     }
-    input.search-module-button {
-      font-weight: bold;
-      color: white;
-      background-color: theme.$primary-color;
-      padding: 0 theme.$space-3;
-    }
+    .profile-about { margin-top: theme.$space-1; }
+  }
 
-    @include mixin.max-medium {
-      max-width: 300px;
+  img.profile-icon {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: theme.$radius;
+  }
+
+  ul.hatena-urllist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    > li + li {
+      border-top: 1px solid theme.$border-color;
     }
+    img { vertical-align: middle; border-radius: theme.$radius; }
+    > li > a:only-child, .urllist-title-link, .urllist-date-link a {
+      display: block;
+      min-height: 44px;
+      align-content: center;
+    }
+    .urllist-title-link { font-size: theme.$font-size-base; font-weight: 600; padding-bottom: theme.$space-2; }
+    .urllist-date-link a { color: theme.$secondary-color; }
+  }
+
+  // タッチ操作では従来のタップ領域を保つ。
+  @media screen and (width > mixin.$medium) and (pointer: fine) {
+    gap: theme.$space-6;
+    .hatena-module-title { margin-bottom: theme.$space-2; }
+    ul.hatena-urllist {
+      > li:where(:has(.urllist-title-link)) { padding-block: .375rem; }
+      .urllist-date-link a { min-height: 28px; }
+      .urllist-title-link {
+        min-height: 32px;
+        line-height: 1.5;
+        padding-bottom: theme.$space-1;
+      }
+      // ブックマーク数が空の画像でも、1行分の空白を残さない。
+      .bookmark-widget-counter:where(:has(> img)) {
+        display: block;
+        width: fit-content;
+        img { display: block; }
+      }
+    }
+    a.urllist-category-link { min-height: 32px; }
+  }
+}
+
+.hatena-module-search-top-box .hatena-module-title {
+  font-weight: 700;
+  margin-bottom: theme.$space-2;
+}
+
+form.search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: theme.$space-2;
+  max-width: 28rem;
+  input.search-module-input, input.search-module-button {
+    border-radius: theme.$radius;
+    border: 1px solid theme.$border-color;
+    min-width: 0;
+    max-width: none;
+    min-height: 44px;
+    padding-inline: theme.$space-3;
+    font-size: theme.$font-size-base;
+  }
+  input.search-module-input {
+    width: 100%;
+    background: theme.$content-color;
+    border-color: theme.$secondary-color;
+    color: theme.$text-color;
+    &::placeholder { color: theme.$secondary-color; opacity: 1; }
+  }
+  input.search-module-button {
+    min-width: 44px;
+    cursor: pointer;
+    background-color: theme.$primary-color;
+    color: theme.$content-color;
+    border-color: transparent;
+    font-weight: bold;
+    @include mixin.interactive { background-color: color-mix(in srgb, theme.$primary-color, theme.$text-color 18%); }
   }
 }

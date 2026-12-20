@@ -5,48 +5,51 @@
 @use './_entry';
 @use './_sidebar';
 
-$entry-width: 800px;
+$sidebar-width: 300px;
 
-// エントリとサイドバーのレイアウト
 #content-inner {
-  width: 1200px;
-  @include mixin.max-large {
-    width: auto;
-    padding: 0 theme.$space-4;
-  }
-  @include mixin.max-small {
-    padding: 0 0;
-  }
-
-  margin: auto;
+  max-width: min(100%, mixin.$large);
+  margin-inline: auto;
+  padding-inline: theme.$space-6;
   display: grid;
-  // grid-template-columns: auto 1fr;
+  grid-template-columns: minmax(0, 1fr) $sidebar-width;
   grid-template-areas: 'contents sidebar';
-  justify-items: center;
-  gap: theme.$space-4;
-  @include mixin.max-medium {
-    // grid-template-columns: 1fr;
-    grid-template-areas:
-      'contents'
-      'sidebar';
-  }
-}
+  gap: theme.$space-12;
 
-#wrapper {
-  width: $entry-width;
-  grid-area: contents;
-  @include mixin.max-medium {
-    width: 100%;
+  @include mixin.max-large {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 25vw);
+    gap: clamp(2rem, 8vw - 3rem, 3rem);
   }
-}
-
-#box2 {
-  grid-area: sidebar;
   @include mixin.max-medium {
-    width: 100%;
-    margin: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'contents' 'sidebar';
+    max-width: min(100%, 848px);
   }
   @include mixin.max-small {
-    padding: theme.$space-4;
+    padding-inline: theme.$space-4;
+    :where(#main-inner) > :where(article.entry, .archive-entries:has(> .archive-entry)) {
+      max-width: calc(100% + 2 * theme.$space-4);
+      margin-inline: calc(-1 * theme.$space-4);
+    }
+  }
+}
+
+#wrapper, #box2 {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+#wrapper { grid-area: contents; }
+#box2 { grid-area: sidebar; }
+
+// 2カラムの合計は通常 1200px。#wrapper を広げた場合は外枠も一緒に広げる。
+@media screen and (width > mixin.$large) {
+  #content-inner:where(:has(> #wrapper):has(> #box2)) {
+    width: fit-content;
+    max-width: 100%;
+    > :where(#wrapper) {
+      width: calc(mixin.$large - $sidebar-width - theme.$space-12 - 2 * theme.$space-6);
+    }
   }
 }

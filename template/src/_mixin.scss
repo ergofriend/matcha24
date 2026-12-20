@@ -2,6 +2,20 @@ $large: 1200px;
 $medium: 1000px;
 $small: 500px;
 
+@mixin interactive {
+  &:active { @content; }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { @content; }
+  }
+}
+
+@mixin tap-target {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+
 @mixin max-large {
   @media screen and (max-width: ($large)) {
     @content;

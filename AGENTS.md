@@ -29,7 +29,7 @@ MATCHA24 は、はてなブログ向けの CSS テーマ。スタイルは `temp
 ## テーマ固有の注意点
 
 - `theme.$primary-color` や `theme.$space-4` など既存の変数を優先する。色や影を追加するときは `prefers-color-scheme` の light / dark 両方に CSS カスタムプロパティを定義し、SCSS 変数から参照する。
-- `#globalheader-container` と `#footer` は両モードでダーク配色に固定している。
+- 共通ヘッダーははてな側の表示に任せ、`#footer` はテーマの配色に追従させる。
 - `#content-inner` が Grid の親、`#wrapper` が記事、`#box2` がサイドバー。`mixin.max-large`（1200px 以下）で幅を調整し、`mixin.max-medium`（1000px 以下）で縦並び、`mixin.max-small`（500px 以下）で余白やページャーを調整する。
 
 はてな独自のセレクタやストア投稿前の確認事項は [はてなブログのリファレンス](.claude/skills/hatena-blog-theming/SKILL.md) を参照。

@@ -14,36 +14,42 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-12: 3rem;
+
+  // 配布版の --background-color を上書きしているブログにも反映する。
+  --page-background-color: var(--background-color);
 }
 
 @media (prefers-color-scheme: light) {
   :root {
-    --primary-color: #7289da;
-    --secondary-color: #9aa9bf;
+    --primary-color: #496198;
+    --secondary-color: #56647b;
     --text-color: #2c2f33;
     --content-color: #ffffff;
-    --background-color: #e8edf5;
+    --background-color: #eef1f7;
+    --inset-background-color: #e8edf5;
 
-    --code-comment-color: #28a443;
-    --code-constant-color: #089fb0;
-    --code-special-color: #089fb0;
-    --code-pre-proc-color: #089fb0;
+    --code-comment-color: #26723b;
+    --code-constant-color: #006875;
+    --code-special-color: #006875;
+    --code-pre-proc-color: #006875;
     --code-identifier-color: #38449e;
     --code-type-color: #38449e;
     --code-statement-color: #8a389e;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
-    --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.08);
+    --border-color: #d8dfea;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .06);
+    --shadow-md: 0 2px 6px rgba(0, 0, 0, .08);
   }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --primary-color: #7289da;
-    --secondary-color: #cbd9ed;
+    --primary-color: #90a4da;
+    --secondary-color: #b0bdd1;
     --text-color: #e8e9ec;
     --content-color: #1c1e26;
-    --background-color: #272a31;
+    --background-color: #14161d;
+    --inset-background-color: #272a31;
 
     --code-comment-color: #80e496;
     --code-constant-color: #80ebf7;
@@ -53,8 +59,9 @@
     --code-type-color: #a9b3ff;
     --code-statement-color: #a9b3ff;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
-    --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.3);
+    --border-color: #343741;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .2);
+    --shadow-md: 0 2px 6px rgba(0, 0, 0, .3);
   }
 }
 
@@ -63,6 +70,12 @@ $secondary-color: var(--secondary-color);
 $text-color: var(--text-color);
 $content-color: var(--content-color);
 $background-color: var(--background-color);
+$page-background-color: var(--page-background-color);
+$inset-background-color: var(--inset-background-color);
+
+// カスタマイズ用に旧テーマの影を残す。記事に影は付けない。
+$shadow-sm: var(--shadow-sm);
+$shadow-md: var(--shadow-md);
 
 $code-comment-color: var(--code-comment-color);
 $code-constant-color: var(--code-constant-color);
@@ -71,10 +84,6 @@ $code-pre-proc-color: var(--code-pre-proc-color);
 $code-identifier-color: var(--code-identifier-color);
 $code-type-color: var(--code-type-color);
 $code-statement-color: var(--code-statement-color);
-
-// shadow
-$shadow-sm: var(--shadow-sm);
-$shadow-md: var(--shadow-md);
 
 // typography
 $font-size-sm: var(--font-size-sm);
@@ -93,14 +102,5 @@ $space-8: var(--space-8);
 $space-12: var(--space-12);
 
 $radius: 0.375rem;
-
-// force dark theme
-// はてなブログのヘッダが prefers-color-scheme に追従しないので固定する
-#globalheader-container,
-#footer {
-  background-color: #272a31;
-  color: #e8e9ec;
-  a {
-    color: #7289da;
-  }
-}
+$border-color: var(--border-color);
+$card-padding: clamp(1.125rem, 3vw, 2.5rem);

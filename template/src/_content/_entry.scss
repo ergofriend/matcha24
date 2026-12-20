@@ -2,49 +2,145 @@
 @use '../_mixin' as mixin;
 
 article.entry {
-  width: 800px;
-  @include mixin.max-medium {
-    width: auto;
-  }
-
-  padding: theme.$space-4;
-  border-radius: theme.$radius;
-  box-shadow: theme.$shadow-md;
+  max-width: 100%;
+  padding: theme.$card-padding;
   background-color: theme.$content-color;
-  word-break: break-all;
+  overflow-wrap: anywhere;
+
+  @include mixin.max-small {
+    padding: theme.$space-6 theme.$space-4;
+  }
 }
 
-table {
-  text-align: center;
-  border-collapse: collapse;
-  border-spacing: 0;
-  border: 1px solid theme.$secondary-color;
-  thead {
-    background-color: theme.$background-color;
+.entry-content {
+  line-height: 1.9;
+  :where(p) { margin-block: 1.25em; }
+  :where(h1,h2,h3,h4,h5,h6) {
+    margin: 1.8em 0 .65em;
+    line-height: 1.5;
+    text-wrap: balance;
+    scroll-margin-top: theme.$space-8;
+    + p { margin-top: 0; }
   }
-  tr {
-    border-bottom: 1px solid theme.$secondary-color;
+  h1 { font-size: theme.$font-size-2xl; }
+  h2 {
+    font-size: theme.$font-size-xl;
+    border-bottom: 1px solid theme.$border-color;
+    padding-bottom: theme.$space-2;
   }
+  h3 { font-size: 1.25rem; }
+  h4 { font-size: theme.$font-size-lg; }
+  h5, h6 { font-size: theme.$font-size-base; }
+  h6 { color: theme.$secondary-color; }
+  @include mixin.max-small {
+    h1 { font-size: 1.375rem; }
+    h2 { font-size: 1.25rem; }
+    h3 { font-size: theme.$font-size-lg; }
+    // はてなが見出しの直後に絶対配置するリンクアイコンの場所を残す。
+    :where(h1,h2,h3,h4,h5,h6):where(:has(> .heading-anchor-link)) { padding-inline-end: 1.25em; }
+  }
+  :where(p, li, blockquote) a:where([href]:not(.keyword)) {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 48%, transparent);
+    text-underline-offset: .22em;
+    @include mixin.interactive { text-decoration-color: currentColor; }
+  }
+  a.keyword { color: inherit; border-bottom: 1px dotted theme.$secondary-color; }
+  ul, ol { padding-inline-start: 1.55em; }
+  .table-of-contents {
+    padding: theme.$space-4 theme.$space-4 theme.$space-4 2.5rem;
+    border-radius: theme.$radius;
+    background-color: theme.$inset-background-color;
+    font-size: theme.$font-size-sm;
+  }
+  :where(blockquote) {
+    margin: theme.$space-6 0;
+    padding: theme.$space-1 theme.$space-4;
+    border-inline-start: 3px solid theme.$primary-color;
+    color: theme.$secondary-color;
+    background: theme.$inset-background-color;
+  }
+  :where(figure) { margin: theme.$space-6 0; }
+  figcaption, .footnote { font-size: theme.$font-size-sm; color: theme.$secondary-color; }
+  img, video, iframe, audio { max-width: 100%; }
+  img, video { height: auto; }
+  .hatena-fotolife { border-radius: theme.$radius; }
+  :where(hr) { border: 0; border-top: 1px solid theme.$border-color; margin-block: theme.$space-8; }
+  pre {
+    overflow: auto;
+    border-radius: theme.$radius;
+    line-height: 1.65;
+    font-size: theme.$font-size-sm;
+    overflow-wrap: normal;
+  }
+  :not(pre) > code { padding: .12em .3em; border-radius: .25em; }
+  // はてな共通 CSS の .entry-content table に合わせるのは幅の制限だけ。
+  > table { max-width: 100%; }
+  // 配布版と同じ詳細度に保ち、table や table tr での上書きを優先する。
+  :where(&) > table {
+    display: block;
+    width: fit-content;
+    overflow-x: auto;
+    border-collapse: collapse;
+    border: 1px solid theme.$border-color;
+    border-radius: theme.$radius;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: normal;
+    // 表の両端に固定した影を、内容と一緒に動く記事背景で隠す。
+    // 全列が収まれば両端とも隠れ、スクロールできる側だけに影が残る。
+    $edge: color-mix(in srgb, theme.$secondary-color 32%, transparent);
+    background-image:
+      linear-gradient(to right, theme.$content-color 50%, transparent),
+      linear-gradient(to left, theme.$content-color 50%, transparent),
+      linear-gradient(to right, $edge, transparent),
+      linear-gradient(to left, $edge, transparent);
+    background-position: left, right, left, right;
+    background-size: 2rem 100%, 2rem 100%, 1rem 100%, 1rem 100%;
+    background-attachment: local, local, scroll, scroll;
+    background-repeat: no-repeat;
+    scrollbar-color: theme.$secondary-color theme.$inset-background-color;
+    thead { background-color: theme.$inset-background-color; }
+    :where(tr) + tr, :where(thead + tbody) > tr { border-top: 1px solid theme.$border-color; }
+    th, td { padding: theme.$space-2 theme.$space-4; }
+    @include mixin.max-small { th, td { padding: theme.$space-2; } }
+    // 4列以上の比較表は、まず余白を詰めて見渡せる列を増やす。
+    &:where(:has(tr > :nth-child(4))) {
+      $column-padding: clamp(.125rem, 5vw - 1rem, theme.$space-2);
+      font-size: clamp(theme.$font-size-sm, .75rem + .5vw, theme.$font-size-base);
+      line-height: 1.5;
+      th, td { padding: .375rem $column-padding; }
+      th { min-width: calc(2.5em + 2 * $column-padding); text-wrap: balance; }
+      :where(th, td) + :where(th, td) { border-inline-start: 1px solid theme.$border-color; }
+    }
+  }
+  // はてな共通 CSS の .entry-content iframe と同じ詳細度までに抑える。
+  > :where(:first-child), > iframe:where(:first-child) { margin-top: 0; }
+  > :where(:last-child), > iframe:where(:last-child) { margin-bottom: 0; }
+}
 
-  th,
-  td {
-    padding: theme.$space-2;
+.entry-see-more, .entry-footer-section :is(.author, .entry-footer-time) a {
+  @include mixin.tap-target;
+}
+
+.entry-footer {
+  margin-top: theme.$space-8;
+  font-size: theme.$font-size-sm;
+  .entry-footer-section {
+    display: flex;
+    gap: theme.$space-2 theme.$space-3;
+    flex-wrap: wrap;
+    align-items: center;
+    color: theme.$secondary-color;
   }
+  .entry-footer-subscribe { margin-left: auto; }
+  .social-buttons { margin: theme.$space-3 0; }
 }
 
 // amazon buy button
 .hatena-asin-detail .hatena-asin-detail-info .asin-detail-buy {
   border-radius: theme.$radius;
-  background-color: theme.$background-color;
+  background-color: theme.$inset-background-color;
   color: theme.$text-color;
-}
-
-.hatena-star-container {
-  min-height: 30px;
-}
-
-.social-buttons {
-  min-height: 55px;
 }
 
 .comment-box {
@@ -52,7 +148,7 @@ table {
   flex-direction: column;
   gap: theme.$space-4;
   padding-top: theme.$space-4;
-  border-top: 2px solid theme.$background-color;
+  border-top: 1px solid theme.$border-color;
 
   ul.comment {
     display: flex;
@@ -63,54 +159,33 @@ table {
     margin: 0;
   }
   li.entry-comment {
-    background-color: theme.$background-color;
+    background-color: theme.$inset-background-color;
     padding: 0 theme.$space-4;
     border-radius: theme.$radius;
   }
   .leave-comment-title {
-    display: table;
+    @include mixin.tap-target;
     margin-left: auto;
   }
 }
 
 .pager {
-  min-width: 0;
   display: grid;
-  gap: theme.$space-4;
-  grid-auto-columns: 1fr 1fr;
-  grid-template-areas: 'pager-prev pager-next';
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: theme.$space-2;
+  .pager-next { grid-column: 2; text-align: right; }
   @include mixin.max-small {
-    grid-template-areas:
-      'pager-prev pager-prev'
-      'pager-next pager-next';
-    .pager-next {
-      grid-column: 1 / 3 !important;
-    }
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    .pager-prev + .pager-next { border-top: 1px solid theme.$border-color; }
+    .pager-next { grid-column: 1; }
   }
-
-  span {
-    padding: theme.$space-4;
-    background-color: theme.$content-color;
-    border-radius: theme.$radius;
-
-    color: theme.$primary-color;
-  }
-
-  .pager-prev,
-  .pager-next {
-    min-width: 0;
-    // text-overflow: ellipsis; /* enables ellipsis */
-    white-space: nowrap; /* keeps the text in a single line */
-    overflow: hidden; /* keeps the element from overflowing its parent */
-  }
-
-  .pager-prev {
-    grid-area: pager-prev;
-  }
-  .pager-next {
-    grid-area: pager-next;
-    grid-column: 2;
-    text-align: right;
+  > span > a {
+    display: block;
+    padding-block: theme.$space-3;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    @include mixin.interactive { text-decoration: underline; text-underline-offset: .2em; }
   }
 }
 
@@ -125,7 +200,7 @@ table {
 
     li:first-child,
     li + li {
-      border-top: 2px dotted theme.$background-color;
+      border-top: 2px dotted theme.$inset-background-color;
     }
     li {
       padding: theme.$space-2 0;

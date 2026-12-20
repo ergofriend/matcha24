@@ -9,177 +9,220 @@
 
 html {
   color: theme.$text-color;
-  background-color: theme.$background-color;
-  a {
-    color: theme.$primary-color;
-    text-decoration: none;
-  }
+  background-color: theme.$page-background-color;
+  -webkit-font-smoothing: antialiased;
+  a { color: theme.$primary-color; text-decoration: none; }
+  :where(a, button, input) { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid theme.$primary-color; outline-offset: 3px; }
 }
 
-div#container {
-  padding: theme.$space-8 0;
-}
-
+div#container { padding: theme.$space-6 0 theme.$space-12; }
 div#container-inner {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: theme.$space-8;
+  @include mixin.max-small { gap: theme.$space-6; }
 }
 
 .blog-controlls-subscribe-btn,
 .entry-footer-subscribe a {
-  display: inline-block;
+  @include mixin.tap-target;
   padding: theme.$space-2 theme.$space-4;
   border: 1px solid theme.$primary-color;
   border-radius: theme.$radius;
   color: theme.$primary-color !important;
-  background-color: color-mix(in srgb, theme.$primary-color 12%, transparent);
+  background-color: theme.$content-color;
   font-size: theme.$font-size-sm;
   line-height: 1.25;
-  transition: transform 0.15s ease, border-color 0.15s ease;
-  &:hover {
-    transform: scale(0.97);
-    border-color: transparent;
-    color: theme.$primary-color !important;
-    background-color: color-mix(in srgb, theme.$primary-color 12%, transparent) !important;
-  }
+  @include mixin.interactive { background-color: color-mix(in srgb, theme.$primary-color 10%, theme.$content-color); }
 }
-
-.blog-controlls-subscribe-btn {
-  margin-top: theme.$space-2;
-}
+.blog-controlls-subscribe-btn { margin-top: theme.$space-2; }
 
 header#blog-title {
   text-align: center;
-  #title > a {
-    color: theme.$primary-color;
+  padding-inline: theme.$space-4;
+  overflow-wrap: anywhere;
+  #title {
+    margin: 0;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    line-height: 1.4;
+    letter-spacing: .035em;
+    > a {
+      @include mixin.tap-target;
+      justify-content: center;
+      max-width: 100%;
+      color: theme.$primary-color;
+    }
   }
   #blog-description {
-    font-size: theme.$font-size-lg;
+    font-size: theme.$font-size-base;
     font-weight: normal;
-    margin: 0;
+    margin: theme.$space-2 0 0;
     color: theme.$secondary-color;
   }
 }
 
-.date {
-  a {
-    color: theme.$secondary-color;
-  }
-}
-
-.entry-title {
-  a {
-    color: theme.$text-color;
-  }
-}
-
-.entry .entry-inner .social-buttons {
-  margin: theme.$space-3 0;
-}
-
-// ブログ一覧（全文形式）
 div#main-inner {
   display: flex;
   flex-direction: column;
-  gap: theme.$space-4;
+  gap: theme.$space-6;
+  @include mixin.max-small { gap: theme.$space-4; }
 }
 
-// ブログ一覧（一覧形式）
-div.archive-entries {
-  max-width: 800px;
+.urllist-categories, .categories {
   display: flex;
-  flex-direction: column;
-  gap: theme.$space-4;
+  flex-wrap: wrap;
+  gap: 0 theme.$space-4;
+  line-height: 1.5;
 
-  section.archive-entry {
-    background-color: theme.$content-color;
-    padding: theme.$space-4;
-    border-radius: theme.$radius;
-    box-shadow: theme.$shadow-sm;
+  // 中点をリンク間の余白に置き、折り返した行の先頭では隠す。
+  // フォーカスリングの分は外側まで表示する。
+  overflow: clip;
+  overflow-clip-margin: 4px;
 
-    .entry-thumb,
-    .entry-description {
-      margin-top: 0;
+  > :where(.urllist-category-link, .archive-category-link, .entry-category-link) {
+    position: relative;
+    margin: 0;
+    &::before {
+      content: "";
+      flex: none;
+      background-color: currentColor;
+      pointer-events: none;
     }
-
-    .entry-description {
-      margin-bottom: theme.$space-4;
+    &:first-of-type::before {
+      width: 1.05em;
+      height: 1.05em;
+      margin-inline-end: .35em;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 5Q2 4 3 4H8L10 6H17Q18 6 18 7V15Q18 16 17 16H3Q2 16 2 15Z' stroke='black' stroke-width='1.6' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
     }
-    .archive-entry-tags-wrapper {
-      margin: theme.$space-2 0;
+    &:not(:first-of-type)::before {
+      position: absolute;
+      inset-inline-start: calc(-.5 * theme.$space-4 - 1.5px);
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background-color: theme.$secondary-color;
+      opacity: .7;
     }
-  }
-
-  .categories {
-    padding: theme.$space-2 0;
   }
 }
 
-.urllist-categories,
-.categories {
-  padding: 5px 0 0 0;
-  word-spacing: theme.$space-2;
-  line-height: 1rem;
-  word-break: keep-all;
+.archive-entries:where(:has(> .archive-entry)) {
+  background-color: theme.$content-color;
+  padding-inline: theme.$card-padding;
+  @include mixin.max-small { padding-inline: theme.$space-4; }
+}
+
+.archive-entries .archive-entry {
+  padding-block: theme.$space-6;
+  + :where(.archive-entry) { border-top: 1px solid theme.$border-color; }
+  @include mixin.max-small { padding-block: theme.$space-4 theme.$space-6; }
+}
+
+// 構造の判定を詳細度に含めず、ブログ側の追加 CSS で上書きできるようにする。
+.archive-entries .archive-entry:where(:has(> .archive-entry-header):has(> .archive-entry-body > .entry-description)) {
+  display: flex;
+  flex-wrap: wrap;
+  reading-flow: flex-visual;
+  align-items: flex-start;
+  column-gap: theme.$space-4;
+  @include mixin.max-small { column-gap: theme.$space-3; }
+
+  // 分類の有無にかかわらず、概要と画像は次の行から始める。
+  &::after {
+    content: "";
+    order: 1;
+    flex-basis: 100%;
+    height: theme.$space-2;
+  }
+  :where(&) {
+    .archive-entry-header, .categories, .archive-entry-tags-wrapper {
+      flex-basis: 100%;
+      min-width: 0;
+    }
+    .entry-title {
+      margin-bottom: 0;
+      font-size: clamp(1.25rem, 2.1vw, 1.625rem);
+    }
+    // 抜粋とタグだけを別の行に置く。カテゴリとタグの枠には余白や背景を指定できる。
+    .archive-entry-body { display: contents; }
+    .entry-description {
+      order: 2;
+      flex: 1 1 0;
+      min-width: 0;
+      margin: 0;
+      line-height: 1.8;
+      text-wrap: pretty;
+      @include mixin.max-small { font-size: .9375rem; }
+    }
+
+    .entry-thumb-link, > .entry-thumb { order: 3; }
+    // はてなの .page-archive .entry-thumb と同じ詳細度。
+    &.archive-entry .entry-thumb {
+      float: none;
+      margin: 0;
+      width: 136px;
+      height: 96px;
+      border-radius: theme.$radius;
+      @include mixin.max-small {
+        width: 84px;
+        height: 84px;
+      }
+    }
+
+    .archive-entry-tags-wrapper {
+      order: 4;
+      margin: 0;
+      &:where(:has(.archive-entry-tag)) { margin-top: theme.$space-2; }
+    }
+    .archive-entry-tags {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: theme.$space-3;
+    }
+    .archive-entry-tag { max-width: 100%; }
+    .social-buttons { order: 5; flex-basis: 100%; }
+  }
 }
 
 a.urllist-category-link,
 a.archive-category-link,
-a.entry-category-link {
-  display: inline-block;
-  margin: 0 0 theme.$space-1;
-  padding: theme.$space-1 theme.$space-3;
-  border-radius: theme.$radius;
+a.entry-category-link,
+.entry-tag .entry-tag-link,
+.archive-entry-tag .archive-entry-tag-link {
+  @include mixin.tap-target;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 0;
   font-size: theme.$font-size-sm;
-  color: theme.$background-color !important;
-  background-color: theme.$secondary-color;
-  transition: opacity 0.15s ease;
-  &:hover {
-    opacity: 0.8;
-  }
-}
-
-a.urllist-category-link {
-  color: theme.$secondary-color !important;
-  background-color: theme.$content-color;
-  border: 1px solid theme.$secondary-color;
+  @include mixin.interactive { text-decoration: underline; text-underline-offset: .2em; }
 }
 
 .entry-tag .entry-tag-link,
 .archive-entry-tag .archive-entry-tag-link {
-  border: 1px solid theme.$secondary-color;
-  border-radius: theme.$radius;
-  font-size: theme.$font-size-sm;
   color: theme.$secondary-color;
-  background-color: transparent;
-  transition: all 0.15s ease;
-  &:hover {
-    color: theme.$content-color;
-    background-color: theme.$secondary-color;
-  }
+  gap: .08em;
+  border: 0;
+  // はてな共通 CSS の白い背景はホバー時にも付く。
+  &, &:hover { background-color: transparent; }
 }
 
-.urllist-date-link > a {
-  color: theme.$secondary-color !important;
+.entry-tag-icon, .archive-entry-tag-icon {
+  color: theme.$primary-color;
+  font-weight: 700;
 }
 
 #footer {
+  color: theme.$secondary-color;
+  background-color: theme.$content-color;
+  border-top: 1px solid theme.$border-color;
+  font-size: theme.$font-size-sm;
   padding: theme.$space-8;
-
+  text-align: center;
   .footer-address {
-    text-align: center;
-    a {
-      display: inline-flex;
-      align-items: center;
-    }
-    span {
-      padding-left: theme.$space-4;
-    }
+    font-style: normal;
+    overflow-wrap: anywhere;
+    a { display: inline-flex; align-items: center; gap: theme.$space-2; }
   }
-
-  .services {
-    margin: 0;
-    text-align: center;
-  }
+  .services { margin: theme.$space-2 0 0; }
 }
