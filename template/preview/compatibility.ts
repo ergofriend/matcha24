@@ -91,29 +91,3 @@ export function previewSheets(doc: Document, release: boolean, css: string) {
   const legacy = setStyle(doc, "release-css", release ? releaseCss : "");
   return [release ? legacy : link.sheet, setStyle(doc, "override-css", css)];
 }
-
-function overlaps(a: DOMRect, b: DOMRect) {
-  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-}
-
-export function layoutWarning(doc: Document) {
-  const root = doc.documentElement;
-  const extra = root.scrollWidth - root.clientWidth;
-  if (extra > 0) return `横はみ出し ${extra}px`;
-  const sidebar = doc.querySelector("#box2")?.getBoundingClientRect();
-  if (!sidebar?.width) return "";
-  for (const item of doc.querySelectorAll("#wrapper, article.entry, .archive-entries")) {
-    if (overlaps(item.getBoundingClientRect(), sidebar)) return "サイドバーと重なり";
-  }
-  const buttons = doc.querySelectorAll(".hatena-module-profile .hatena-follow-button-box");
-  for (const button of buttons) {
-    const next = button.nextElementSibling;
-    if (next?.matches(".hatena-follow-button-box") &&
-        overlaps(button.getBoundingClientRect(), next.getBoundingClientRect())) {
-      return "フォローボタンの重なり";
-    }
-  }
-  const search = doc.querySelector("#box2 .search-form");
-  if (search && search.scrollWidth > search.clientWidth) return "検索欄のはみ出し";
-  return "";
-}

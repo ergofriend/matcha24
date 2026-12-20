@@ -9,8 +9,10 @@
   "license": "MIT",
   "scripts": {
     "start": "vite",
+    "preview:live": "node scripts/live/index.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "test:compat": "node scripts/compatibility.mjs",
+    "test:live": "node --test scripts/live/preview.test.mjs",
     "build": "vite build",
     "typecheck": "tsc --noEmit"
   },

@@ -1,5 +1,6 @@
 import { examples } from "./examples.ts";
-import { layoutWarning, presets, previewSheets } from "./compatibility.ts";
+import { presets, previewSheets } from "./compatibility.ts";
+import { layoutWarning } from "./layout-warning.js";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const page = byId<HTMLSelectElement>("page");

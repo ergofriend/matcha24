@@ -51,6 +51,38 @@ Vite が表示する URL（通常は http://localhost:5173/ ）を開きます�
 
 Google Chrome が使える環境では、`pnpm test:compat` で上書き例の適用結果、画面幅、プロフィール、タグ、表の横スクロール、比較の切り替えを自動確認できます。入力した独自の CSS はテストに含みません。
 
+## 公開中のブログで新旧テーマを比較する
+
+Google Chrome が使える環境で、`template/` から公開ブログや記事の HTTPS URL を引数で渡します。次の例では架空の URL を使っています。確認したい URL に置き換えてください。
+
+```sh
+pnpm preview:live "https://blog.example.invalid/"
+pnpm preview:live "https://blog.example.invalid/entry/sample" "https://other.example.invalid/"
+```
+
+起動時に手元の SCSS をメモリ上でビルドし、ログインしていない専用の Chrome で最初の URL を開きます。ブログの設定変更や `pnpm start` は不要です。公開中の CSS から MATCHA24 の部分だけを差し替え、背景設定や追加 CSS はそのまま残します。テーマを特定できない場合は警告を表示し、公開版を維持します。
+
+- 右下の「公開版」「開発版」で同じページを比較できます。配色と横幅（390px / 元の幅）も切り替えられます。390px はデスクトップ版 Chrome での幅の確認です。
+- 「移動」からトップ・記事一覧・About と、引数の順に並ぶ「指定URL 1」「指定URL 2」などを開けます。記事リンクをたどっても表示設定を維持します。
+- Chrome を閉じると終了します。SCSS を変更したら、コマンドをもう一度実行してください。
+
+URL や記事、スクリーンショットはリポジトリに保存しません。実際のブログや埋め込み先にはアクセスします。シェル履歴に URL を直接残したくない場合は、PowerShell で次のように入力できます。
+
+```powershell
+$blog = Read-Host "確認するブログまたは記事のURL"
+pnpm --silent preview:live "$blog"
+```
+
+### 公開前の一括チェック
+
+```sh
+pnpm preview:live --check "https://blog.example.invalid/" "https://blog.example.invalid/archive"
+```
+
+画面を開かず、指定した各ページの開発版を 1360px と 390px、それぞれライト・ダークで確認します。ページや検索欄の横はみ出し、サイドバーやフォローボタンの重なり、テーマ適用の失敗があると、対象の番号と理由を表示して終了コード 1 を返します。見た目や埋め込みの読み込み後の変化は、通常の `pnpm preview:live` でも確認してください。
+
+`pnpm test:live` はダミーの HTML と CSS でこの機能をテストします。実際のブログへのアクセスはありません。
+
 ## README の画像を更新する
 
 Google Chrome と日本語フォントが使える環境で、`template/` から実行します。
@@ -73,12 +105,12 @@ pnpm screenshots
 
 `template/` で `pnpm build` を実行します。Vite が [src/style.scss](src/style.scss) を Sass と Autoprefixer で処理し、テーマ情報付きの圧縮 CSS を `build/style.css` に出力します。プレビューの HTML と JavaScript は含みません。
 
-## 確認用ブログでプレビューする
+## 確認用ブログに Vite を接続する
 
-実際の HTML で確認するときだけ、確認用ブログのオリジンを指定して起動します。通常起動では別オリジンからの読み取りを許可しません。PowerShell での例です。
+確認専用ブログで SCSS の保存を即座に反映させたい場合は、次の手順で Vite を接続できます。通常起動では別オリジンからの読み取りを許可しません。PowerShell での例です。
 
 ```powershell
-$env:BLOG_ORIGIN = "https://example.hatenablog.com"
+$env:BLOG_ORIGIN = Read-Host "確認用ブログのオリジン（https:// から）"
 pnpm start
 # 停止後
 Remove-Item Env:BLOG_ORIGIN
