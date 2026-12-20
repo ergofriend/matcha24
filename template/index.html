@@ -24,33 +24,64 @@
         background: #282c34;
       }
       strong { margin-right: auto; letter-spacing: .08em; }
-      select, input, button {
+      select, input, button, textarea {
         color-scheme: dark;
         font: inherit;
         padding: 4px;
         border: 1px solid #626974;
         border-radius: 5px;
       }
-      input { width: 6em; }
+      input[type=number] { width: 6em; }
       button { cursor: pointer; }
+      #compat:not([hidden]) {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        width: 100%;
+        border-top: 1px solid #454c59;
+        padding-top: 8px;
+      }
+      #compat small { color: #bac7df; }
+      #custom-css {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 8px;
+        height: clamp(90px, 17vh, 200px);
+        resize: vertical;
+        font: 14px/1.5 monospace;
+        tab-size: 2;
+      }
       main { display: flex; gap: 1px; min-width: 0; }
       section { flex: 1; display: flex; flex-direction: column; min-width: 0; }
       section[hidden], [hidden] { display: none; }
       section > div { overflow: auto; flex: 1; min-height: 0; }
       output { text-align: center; font-size: 12px; color: #bac7df; padding: 5px; }
+      output[data-warning]::after { content: " · " attr(data-warning); color: #ffcb87; }
       iframe { transform-origin: top left; }
       main.compare section > div { overflow: hidden; }
       main.devices section:last-child { flex: 0 0 min(390px, 40%); }
+      #toggle-controls { display: none; }
+      @media (max-width: 760px) {
+        main.compat { flex-direction: column; }
+        main.compat section { min-height: 0; }
+        header { max-height: 45dvh; overflow: auto; }
+        #toggle-controls { display: block; }
+        #toggle-controls[aria-expanded="false"] ~ * { display: none; }
+        #toggle-controls[aria-expanded="false"] ~ #compat { display: none; }
+        #custom-css { font-size: 16px; }
+      }
       header { gap: 8px; }
       strong { color: #bce7ce; }
       select, button { min-height: 34px; }
-      select:focus-visible, button:focus-visible { outline: 2px solid #bce7ce; }
+      :focus-visible { outline: 2px solid #bce7ce; }
       iframe { display: block; margin: auto; width: 100%; height: 100%; border: 0; }
     </style>
   </head>
   <body>
     <header>
       <strong>MATCHA24</strong>
+      <button type="button" id="toggle-controls" aria-expanded="true">操作欄を隠す</button>
       <select id="page" aria-label="ページと見本">
         <optgroup label="ブログ">
           <option value="top">トップ（一覧）</option>
@@ -72,7 +103,7 @@
         </optgroup>
         <optgroup label="見本帳" id="examples"></optgroup>
       </select>
-      <label id="isolate" hidden><input type="checkbox" style="width:auto"> 単体表示</label>
+      <label id="isolate" hidden><input type="checkbox"> 単体表示</label>
       <select id="layout" aria-label="ブログの構成">
         <option value="simple">シンプル構成</option>
         <option value="full">モジュール多め</option>
@@ -84,6 +115,7 @@
         <option value="single">通常表示</option>
         <option value="colors">ライト / ダーク比較</option>
         <option value="devices">PC / スマホ比較</option>
+        <option value="compat">カスタムCSS互換性</option>
       </select>
       <select id="scheme" aria-label="配色">
         <option value="">端末に合わせる</option>
@@ -96,6 +128,14 @@
         <option value="768"></option>
         <option value="1280"></option>
       </datalist>
+      <div id="compat" hidden>
+        <label>追加CSS <select id="preset"></select></label>
+        <label><input type="checkbox" id="apply-css" checked> 両方に適用</label>
+        <button id="edit-css" type="button" aria-expanded="false" aria-controls="custom-css">CSSを表示・編集</button>
+        <small>同じ追加CSSで旧配布版と開発版を比較します。入力内容は保存されません。</small>
+        <textarea id="custom-css" hidden aria-label="追加CSSの編集" spellcheck="false"
+          placeholder="テーマの後に適用する CSS を入力"></textarea>
+      </div>
     </header>
     <main>
       <section><output hidden></output><div><iframe title="ブログのプレビュー"></iframe></div></section>

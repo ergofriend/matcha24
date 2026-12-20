@@ -10,6 +10,7 @@
   "scripts": {
     "start": "vite",
     "screenshots": "node scripts/screenshots.mjs",
+    "test:compat": "node scripts/compatibility.mjs",
     "build": "vite build",
     "typecheck": "tsc --noEmit"
   },

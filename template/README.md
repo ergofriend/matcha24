@@ -31,6 +31,26 @@ Vite が表示する URL（通常は http://localhost:5173/ ）を開きます�
 - [PC / スマホ比較](http://localhost:5173/?page=article&compare=devices) は 1280px と 390px で描画し、表示領域に収まる倍率に縮小します。スクロールは左右で独立しています。
 - 長い文字列や幅広の表、空の記事、検索結果がない場合も確認できます。厳密な寸法の確認には「通常表示」を使います。
 
+### カスタムCSSの互換性
+
+1. 比較欄で [カスタムCSS互換性](http://localhost:5173/?compare=compat) を選びます。同じダミー記事に、左は [2026-03-05 の配布版](../releases/20260305/style.css)、右は編集中のテーマを適用します。狭い画面では上下に並びます。
+2. 「追加CSS」で [背景・リンク・影](http://localhost:5173/?compare=compat&preset=colors)、[一覧](http://localhost:5173/?compare=compat&preset=archive)、[本文](http://localhost:5173/?compare=compat&preset=article)、[記事幅](http://localhost:5173/?compare=compat&preset=width) を試せます。「自分のCSS」には、テーマ本体を除いた追加分だけを貼り付けます。入力はページ内だけで使い、再読み込みで消えます。
+3. 「両方に適用」を切り替え、同じ指定が両方に効くか確認します。配色と幅は共通で、スクロールは独立しています。ページや検索欄の横はみ出し、記事とサイドバーの重なり、フォローボタン同士の重なりを検出すると、該当する画面の上に警告が出ます。
+
+- [サイドバー幅・フォロー・タグ](http://localhost:5173/?compare=compat&preset=profile&scheme=dark&width=1360) では、`#box2-inner` に `max-width: min-content` を指定します。プロフィール画像の縦横比、読者数と X ボタンの位置、検索欄の幅、記事末尾のタグの背景を確認できます。
+- [表の罫線・横スクロール](http://localhost:5173/?compare=compat&preset=tables&width=390) では、行の罫線を消す CSS を適用し、6列の比較表、16列の測定表、2列の小さな表を表示します。開発版では、幅に収まらない表だけを左右に動かせます。続きがある側に影が残ります。
+- [見出しリンク・コードの折り返し](http://localhost:5173/?compare=compat&preset=code&width=330) では、見出しにマウスを重ねるか、Tab キーでリンクに移動してアイコンの位置を確認します。長いコードはブロック内だけで横にスクロールします。
+
+外部の画像やフォントは読み込みません。はてな共通 CSS やブログ独自の HTML との差は実際のブログでも確認してください。
+
+#### 上書き時の注意点
+
+- `:root` の `--background-color` でページ背景、`--content-color` で記事背景を指定できます。`--page-background-color` も指定した場合はそちらが優先されます。引用やコードなどの背景は `--inset-background-color` で独立して調整できます。
+- `--shadow-sm` と `--shadow-md` は引き続き `box-shadow: var(--shadow-md)` のように参照できます。標準のテーマでは記事に影を付けません。
+- 記事を広げるときは PC 幅で `#wrapper` を指定します。画面が狭い場合はサイドバーと余白を確保できる幅まで縮みます。
+
+Google Chrome が使える環境では、`pnpm test:compat` で上書き例の適用結果、画面幅、プロフィール、タグ、表の横スクロール、比較の切り替えを自動確認できます。入力した独自の CSS はテストに含みません。
+
 ## README の画像を更新する
 
 Google Chrome と日本語フォントが使える環境で、`template/` から実行します。
