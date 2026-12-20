@@ -9,6 +9,14 @@
       .blog-controlls { display: flex; justify-content: end; padding: 0 16px; }
       .entry-thumb { float: left; width: 100px; height: 100px; margin: 0 16px 8px 0; background: center / cover url("./sample.svg"); }
       .archive-entry { display: flow-root; }
+      .archive-entry .social-buttons { display: flex; flex-wrap: wrap; gap: .4em; }
+      .bookmark-widget-counter { font-size: 12px; line-height: 24px; }
+      /* ブックマーク数が表示されない場合も、実際のブログでは透明画像が 1px を占める。 */
+      .bookmark-widget-counter:empty { width: 1px; }
+      [data-hatena-star] {
+        display: inline-grid; place-items: center; vertical-align: middle;
+        width: 24px; height: 24px; border-radius: 50%; background: #aaa; color: white;
+      }
       .entry-content img { max-width: 100%; height: auto; }
       .entry-content pre { overflow-x: auto; }
       .entry-content table { max-width: none; }

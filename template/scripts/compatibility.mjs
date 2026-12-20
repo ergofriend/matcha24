@@ -35,7 +35,11 @@ await withPreview(async page => {
   await both(".archive-entry .categories", "display", "none");
 
   await page.selectOption("#preset", "custom");
-  await page.fill("#custom-css", "div.archive-entries .categories, .archive-entry-tags-wrapper { padding: 6px; }");
+  await page.fill("#custom-css", `
+    div.archive-entries .categories, .archive-entry-tags-wrapper { padding: 6px; }
+    .star-container { order: 1; }
+  `);
+  await both(".archive-entry .star-container", "order", "1");
   for (const selector of [".archive-entry .categories", ".archive-entry-tags-wrapper"]) {
     await both(selector, "padding-top", "6px");
     for (const frame of frames) {
@@ -158,6 +162,20 @@ await withPreview(async page => {
     await page.goto(`/preview/blog.html?page=${type}&layout=full`);
     for (const width of [320, 1000, 1001, 1360]) {
       await page.setViewportSize({ width, height: 900 });
+      if (type === "archive") {
+        const rows = await page.locator(".archive-entry").evaluateAll(entries => entries.map(entry => {
+          const rect = selector => entry.querySelector(selector).getBoundingClientRect();
+          const star = rect("[data-hatena-star]");
+          const counter = rect(".bookmark-widget-counter");
+          return {
+            aligned: Math.abs(star.left - rect(".entry-description").left) < 0.5,
+            countVisible: counter.width > 1,
+            separate: counter.left >= star.right || counter.top >= star.bottom,
+          };
+        }));
+        assert.ok(rows.some(row => row.countVisible) && rows.some(row => !row.countVisible));
+        assert.ok(rows.every(row => row.aligned && row.separate), `一覧のスターとブックマーク ${width}px`);
+      }
       for (const prefix of [type, "urllist"]) {
         const links = page.locator(`.${prefix}-category-link`);
         const icons = await links.first().evaluate(link =>
@@ -174,6 +192,12 @@ await withPreview(async page => {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
   }
+  const counterOnly = await page.locator(".archive-entry:has(.bookmark-widget-counter:not(:empty))").first().evaluate(entry => {
+    entry.querySelector(".star-container").replaceChildren();
+    const left = selector => entry.querySelector(selector).getBoundingClientRect().left;
+    return left(".bookmark-widget-counter") === left(".entry-description");
+  });
+  assert.ok(counterOnly, "スターが未表示でもブックマーク数は本文の左端に揃う");
   await page.setViewportSize({ width: 320, height: 900 });
   const footerFits = await page.locator(".footer-address-name").evaluate(name => {
     name.textContent = "TeaJournalAndWalkingNotesArchive2026";
@@ -184,5 +208,5 @@ await withPreview(async page => {
   });
   assert.ok(footerFits, "文字を拡大しても長いブログ名がフッター内で折り返される");
   assert.deepEqual(errors, []);
-  console.log("追加CSS、画面幅、プロフィール、タグ、表、見出しリンク、フッター、ページ移動、比較の解除を確認しました。");
+  console.log("追加CSS、画面幅、プロフィール、タグ、スター、表、見出しリンク、フッター、ページ移動、比較の解除を確認しました。");
 });

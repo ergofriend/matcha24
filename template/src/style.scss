@@ -181,7 +181,13 @@ div#main-inner {
       column-gap: theme.$space-3;
     }
     .archive-entry-tag { max-width: 100%; }
-    .social-buttons { order: 5; flex-basis: 100%; }
+    .social-buttons {
+      order: 5;
+      flex-basis: 100%;
+      reading-flow: flex-visual;
+      // 件数がないときも透明画像と gap が残るため、表示中のスターを先頭に置く。
+      > :where(.bookmark-widget-counter + .star-container:has(> *)) { order: -1; }
+    }
   }
 }
 

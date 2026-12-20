@@ -8,6 +8,7 @@ interface Post {
   body: string;
   tags?: string[];
   image?: boolean;
+  bookmarks?: number;
 }
 
 const posts: Post[] = [
@@ -35,6 +36,7 @@ const posts: Post[] = [
   {
     title: "ブログにお茶のタイマーを作る",
     date: "2026-05-04",
+    bookmarks: 3,
     categories: ["ウェブ制作", "暮らしの小さな不便を解決する個人開発の記録"],
     summary: "待ち時間を分と秒に分けて表示する、小さな関数を書きました。",
     body: `<pre class="code"><span class="synComment">// 秒を分に変換</span>
@@ -152,7 +154,10 @@ function card(item: Post) {
     <div class="archive-entry-body">
       <p class="entry-description">${item.summary}</p>
       ${tags(item, "archive-entry")}
-      <span class="social-buttons"><span class="star-container"></span></span>
+      <span class="social-buttons">
+        <a class="bookmark-widget-counter" aria-disabled="true">${item.bookmarks ? `${item.bookmarks} users` : ""}</a>
+        <span class="star-container" data-hatena-star-container><span data-hatena-star role="img" aria-label="はてなスター">★</span></span>
+      </span>
     </div>
   </section>`;
 }
